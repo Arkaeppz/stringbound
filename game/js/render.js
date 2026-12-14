@@ -4,7 +4,7 @@
    Single job: draw the battle. HUD panels live in hud.js. */
 window.SB = window.SB || {};
 
-SB.BOARD = { cx: 460, top: 172, tw: 120, th: 60 };
+SB.BOARD = { cx: 492, top: 136, tw: 178, th: 89 };
 SB.iso = function (x, y) {
   var b = SB.BOARD;
   return { x: b.cx + (x - y) * b.tw / 2, y: b.top + (x + y) * b.th / 2 };
@@ -56,30 +56,52 @@ function diamond(ctx, cx, cy, w, h) {
 }
 
 function backdrop(ctx, now) {
+  /* full-frame theatre: back wall, floorboards and curtains fill every
+     edge — the board is cropped by the frame, never boxed inside it */
   var g = ctx.createLinearGradient(0, 0, 0, SB.H);
-  g.addColorStop(0, '#0a1e24'); g.addColorStop(0.55, '#10303a'); g.addColorStop(1, '#07161a');
+  g.addColorStop(0, '#0d2731'); g.addColorStop(0.5, '#123640'); g.addColorStop(1, '#081a20');
   ctx.fillStyle = g; ctx.fillRect(0, 0, SB.W, SB.H);
-  /* warm spotlight cone over the board */
-  var cone = ctx.createRadialGradient(460, 110, 40, 460, 400, 620);
-  cone.addColorStop(0, 'rgba(255,205,120,.34)');
-  cone.addColorStop(0.6, 'rgba(255,180,90,.12)');
+  /* back-wall panels */
+  for (var px = 70; px < SB.W - 70; px += 118) {
+    ctx.fillStyle = 'rgba(255,205,120,.05)'; ctx.fillRect(px, 56, 104, 330);
+    ctx.strokeStyle = 'rgba(255,205,120,.14)'; ctx.lineWidth = 2;
+    ctx.strokeRect(px, 56, 104, 330);
+    ctx.beginPath(); ctx.arc(px + 52, 120, 30, Math.PI, 0);
+    ctx.strokeStyle = 'rgba(255,205,120,.10)'; ctx.stroke();
+  }
+  /* wooden stage floor across the whole lower frame */
+  var fg = ctx.createLinearGradient(0, 400, 0, SB.H);
+  fg.addColorStop(0, '#2a1c12'); fg.addColorStop(1, '#170e08');
+  ctx.fillStyle = fg; ctx.fillRect(0, 400, SB.W, SB.H - 400);
+  ctx.strokeStyle = 'rgba(255,190,110,.16)'; ctx.lineWidth = 2;
+  for (var fy = 420; fy < SB.H; fy += 34) {
+    ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(SB.W, fy); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,.35)';
+  for (var fx = -200; fx < SB.W + 200; fx += 130) {
+    ctx.beginPath(); ctx.moveTo(640 + (fx - 640) * 0.45, 400); ctx.lineTo(fx, SB.H); ctx.stroke();
+  }
+  /* warm spotlight wash over the whole stage */
+  var cone = ctx.createRadialGradient(505, 90, 60, 505, 430, 780);
+  cone.addColorStop(0, 'rgba(255,205,120,.36)');
+  cone.addColorStop(0.6, 'rgba(255,180,90,.13)');
   cone.addColorStop(1, 'rgba(255,180,90,0)');
-  ctx.fillStyle = cone; ctx.fillRect(0, 60, 1010, 660);
-  ctx.beginPath();
-  ctx.moveTo(406, 64); ctx.lineTo(514, 64); ctx.lineTo(960, 640); ctx.lineTo(10, 640);
-  ctx.closePath(); ctx.fillStyle = 'rgba(255,214,140,.06)'; ctx.fill();
-  /* side stage curtains */
-  [0, 966].forEach(function (x0) {
-    for (var i = 0; i < 5; i++) {
-      ctx.fillStyle = i % 2 ? '#4a1420' : '#5d1a29';
-      ctx.fillRect(x0 + i * 7, 64, 7, 648);
+  ctx.fillStyle = cone; ctx.fillRect(0, 56, SB.W, SB.H - 56);
+  /* heavy curtains cropped by both frame edges */
+  [0, SB.W - 72].forEach(function (x0) {
+    for (var i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 ? '#4a1420' : '#671d2e';
+      ctx.fillRect(x0 + i * 12, 56, 12, SB.H - 56);
     }
-    ctx.fillStyle = 'rgba(255,205,120,.35)'; ctx.fillRect(x0 + 34, 64, 2, 648);
+    ctx.fillStyle = 'rgba(255,205,120,.5)';
+    ctx.fillRect(x0 === 0 ? 70 : x0, 56, 3, SB.H - 56);
   });
-  /* floorboards under the diamond */
-  ctx.strokeStyle = 'rgba(255,205,120,.07)'; ctx.lineWidth = 2;
-  for (var y = 580; y < 712; y += 22) {
-    ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(990, y); ctx.stroke();
+  /* footlights along the bottom edge */
+  for (var fl = 90; fl < SB.W - 60; fl += 92) {
+    var lg = ctx.createRadialGradient(fl, 742, 2, fl, 742, 34);
+    lg.addColorStop(0, 'rgba(255,224,150,.85)'); lg.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(fl, 742, 34, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ctx.arc(fl, 742, 5, 0, 7); ctx.fill();
   }
   ctx.fillStyle = 'rgba(255,230,180,.5)';
   dust.forEach(function (d, i) {
@@ -91,7 +113,7 @@ function backdrop(ctx, now) {
 
 function drawTile(ctx, x, y) {
   var t = SB.tileAt(x, y), c = SB.iso(x, y), b = SB.BOARD;
-  var lift = t === 'H' ? 14 : 0;
+  var lift = t === 'H' ? 18 : 0;
   if (lift) { /* balcony side faces */
     ctx.fillStyle = '#17333b';
     ctx.beginPath();
@@ -105,18 +127,20 @@ function drawTile(ctx, x, y) {
     ctx.closePath(); ctx.fill();
   }
   diamond(ctx, c.x, c.y - lift, b.tw, b.th);
-  var base = (x + y) % 2 ? '#1e4049' : '#26505c';
+  var base = (x + y) % 2 ? '#1d4552' : '#2a5d6e';
   if (t === 'H') base = '#2e5f6b';
   if (t === 'S') base = '#8a6a2a';
   if (t === 'T') base = '#101d22';
   if (t === 'C') base = '#33222e';
   ctx.fillStyle = base; ctx.fill();
-  ctx.strokeStyle = 'rgba(255,205,120,.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,205,120,.30)'; ctx.lineWidth = 2; ctx.stroke();
+  diamond(ctx, c.x, c.y - lift, b.tw * 0.78, b.th * 0.78);
+  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1.5; ctx.stroke();
   if (t === 'S') {
     var glow = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, 52);
     glow.addColorStop(0, 'rgba(255,220,140,.55)'); glow.addColorStop(1, 'rgba(255,220,140,0)');
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(c.x, c.y, 52, 0, 7); ctx.fill();
-    SB.outlineText(ctx, '★ +4', c.x, c.y + 14, 13, '#ffe082');
+    SB.outlineText(ctx, '★ +4', c.x, c.y + 18, 17, '#ffe082');
   } else if (t === 'T') {
     diamond(ctx, c.x, c.y, b.tw * 0.66, b.th * 0.66);
     ctx.fillStyle = '#04090c'; ctx.fill();
@@ -125,9 +149,9 @@ function drawTile(ctx, x, y) {
     ctx.moveTo(c.x - 22, c.y - 6); ctx.lineTo(c.x + 22, c.y + 6);
     ctx.moveTo(c.x - 22, c.y + 6); ctx.lineTo(c.x + 22, c.y - 6);
     ctx.strokeStyle = 'rgba(201,138,58,.7)'; ctx.lineWidth = 3; ctx.stroke();
-    SB.outlineText(ctx, 'TRAP', c.x, c.y + 17, 11, '#ffb74d');
+    SB.outlineText(ctx, 'TRAP', c.x, c.y + 24, 15, '#ffb74d');
   } else if (t === 'H') {
-    SB.outlineText(ctx, 'HIGH +1', c.x, c.y - lift + 13, 11, '#a7e8f5');
+    SB.outlineText(ctx, 'HIGH +1', c.x, c.y - lift + 18, 15, '#a7e8f5');
   }
 }
 
@@ -138,17 +162,17 @@ function drawProp(ctx, x, y) {
     for (var i = -2; i <= 2; i++) {
       ctx.fillStyle = i % 2 ? '#6d1f31' : '#87263d';
       ctx.beginPath();
-      ctx.moveTo(c.x + i * 13 - 7, c.y + 8);
-      ctx.quadraticCurveTo(c.x + i * 12, c.y - 34, c.x + i * 10 - 5, c.y - 66);
-      ctx.lineTo(c.x + i * 10 + 6, c.y - 66);
-      ctx.quadraticCurveTo(c.x + i * 12 + 7, c.y - 34, c.x + i * 12 + 7, c.y + 8);
+      ctx.moveTo(c.x + i * 19 - 10, c.y + 12);
+      ctx.quadraticCurveTo(c.x + i * 17, c.y - 50, c.x + i * 15 - 7, c.y - 96);
+      ctx.lineTo(c.x + i * 15 + 9, c.y - 96);
+      ctx.quadraticCurveTo(c.x + i * 17 + 10, c.y - 50, c.x + i * 17 + 10, c.y + 12);
       ctx.closePath(); ctx.fill();
     }
-    ctx.fillStyle = '#3d0f1b'; ctx.fillRect(c.x - 32, c.y - 72, 64, 8);
-    ctx.fillStyle = '#ffd54f'; ctx.fillRect(c.x - 32, c.y - 66, 64, 3);
+    ctx.fillStyle = '#3d0f1b'; ctx.fillRect(c.x - 47, c.y - 104, 94, 11);
+    ctx.fillStyle = '#ffd54f'; ctx.fillRect(c.x - 47, c.y - 95, 94, 4);
     ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(c.x - 30, c.y - 26); ctx.quadraticCurveTo(c.x, c.y - 14, c.x + 30, c.y - 26); ctx.stroke();
-    SB.outlineText(ctx, 'COVER', c.x, c.y + 18, 11, '#f8bbd0');
+    ctx.beginPath(); ctx.moveTo(c.x - 44, c.y - 38); ctx.quadraticCurveTo(c.x, c.y - 20, c.x + 44, c.y - 38); ctx.stroke();
+    SB.outlineText(ctx, 'COVER', c.x, c.y + 26, 15, '#f8bbd0');
   } else if (t === '#') {
     ctx.fillStyle = '#5d4630'; ctx.fillRect(c.x - 26, c.y - 34, 52, 36);
     ctx.fillStyle = '#77593c'; ctx.fillRect(c.x - 26, c.y - 34, 52, 10);
@@ -165,7 +189,7 @@ function overlays(ctx, now) {
   var G = SB.G, b = SB.BOARD;
   function fillTiles(tiles, fill, stroke) {
     tiles.forEach(function (t) {
-      var c = SB.iso(t.x, t.y), lift = SB.tileAt(t.x, t.y) === 'H' ? 14 : 0;
+      var c = SB.iso(t.x, t.y), lift = SB.tileAt(t.x, t.y) === 'H' ? 18 : 0;
       diamond(ctx, c.x, c.y - lift, b.tw - 6, b.th - 4);
       ctx.fillStyle = fill; ctx.fill();
       ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
@@ -195,7 +219,7 @@ function overlays(ctx, now) {
     SB.enemies().forEach(function (e) {
       if (!SB.alive(e) || e.id === pu.id) return;
       if (Math.abs(e.x - dest.x) + Math.abs(e.y - dest.y) > pu.range) return;
-      var c = SB.iso(e.x, e.y), lift = SB.tileAt(e.x, e.y) === 'H' ? 14 : 0;
+      var c = SB.iso(e.x, e.y), lift = SB.tileAt(e.x, e.y) === 'H' ? 18 : 0;
       diamond(ctx, c.x, c.y - lift, b.tw - 6, b.th - 4);
       ctx.fillStyle = G.puppet.targetId === e.id ? 'rgba(255,60,60,.42)' : 'rgba(255,60,60,.20)';
       ctx.fill(); ctx.strokeStyle = '#ff5252'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -203,7 +227,7 @@ function overlays(ctx, now) {
   }
   var focus = G.hover || G.cursor;
   if (focus && G.screen === 'battle') {
-    var fc = SB.iso(focus.x, focus.y), fl = SB.tileAt(focus.x, focus.y) === 'H' ? 14 : 0;
+    var fc = SB.iso(focus.x, focus.y), fl = SB.tileAt(focus.x, focus.y) === 'H' ? 18 : 0;
     diamond(ctx, fc.x, fc.y - fl, b.tw - 2, b.th - 1);
     ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.stroke();
   }
@@ -375,14 +399,14 @@ function unitScreenPos(u, now) {
     if (t >= 1) G.anim = null;
   }
   var c = SB.iso(x, y);
-  var lift = SB.tileAt(u.x, u.y) === 'H' ? 14 : 0;
+  var lift = SB.tileAt(u.x, u.y) === 'H' ? 18 : 0;
   return { x: c.x, y: c.y - lift };
 }
 
 function drawUnit(ctx, u, now) {
   var G = SB.G, p = unitScreenPos(u, now);
   /* shadow + team ring */
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 5, 40, 14, 0, 0, 7);
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 56, 19, 0, 0, 7);
   ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.fill();
   if (!SB.alive(u)) {
     ctx.beginPath(); ctx.ellipse(p.x, p.y, 26, 10, 0, 0, 7);
@@ -392,36 +416,36 @@ function drawUnit(ctx, u, now) {
   }
   var isPuppet = G.puppet && G.puppet.id === u.id;
   var tetherable = u.side === 'enemy' && G.phase === 'player' && SB.canPuppet(u);
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 42, 15, 0, 0, 7);
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 5, 58, 20, 0, 0, 7);
   ctx.strokeStyle = u.side === 'warden' ? u.color : 'rgba(255,82,82,.9)';
   ctx.lineWidth = 4; ctx.stroke();
   if (G.selectedId === u.id && u.side === 'warden') {
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 50, 18, 0, 0, 7);
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 5, 68, 24, 0, 0, 7);
     ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4; ctx.stroke();
   }
   if (tetherable || isPuppet) {
-    var pulse = 52 + 5 * Math.sin(now / 220);
+    var pulse = 72 + 6 * Math.sin(now / 220);
     ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, pulse, pulse * 0.38, 0, 0, 7);
     ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4.5; ctx.stroke();
   }
   if (u.side === 'warden' && u.moved && G.phase === 'player') ctx.globalAlpha = 0.82;
-  /* figures drawn 1.38x — silhouettes must read at judge size */
+  /* figures drawn 1.72x — silhouettes must read at judge size */
   ctx.save();
-  ctx.translate(p.x, p.y + 2); ctx.scale(1.38, 1.38); ctx.translate(-p.x, -(p.y + 2));
+  ctx.translate(p.x, p.y + 2); ctx.scale(1.62, 1.62); ctx.translate(-p.x, -(p.y + 2));
   drawFigure(ctx, u, p.x, p.y + 2, false);
   ctx.restore();
   ctx.globalAlpha = 1;
   /* name under the tile */
-  SB.outlineText(ctx, u.name, p.x, p.y + 30, 16, u.side === 'warden' ? '#e8f6ff' : '#ffcdd2');
+  SB.outlineText(ctx, u.name, p.x, p.y + 40, 20, u.side === 'warden' ? '#e8f6ff' : '#ffcdd2');
   /* HP bar with numbers, above the head */
-  var headY = p.y - (u.kind === 'king' ? 188 : u.kind === 'skitter' ? 70 : 122);
-  var bw = 72, bx = p.x - bw / 2, by = headY;
-  ctx.fillStyle = 'rgba(4,18,22,.88)'; SB.rr(ctx, bx - 2, by - 11, bw + 4, 22, 6); ctx.fill();
-  ctx.fillStyle = '#37474f'; ctx.fillRect(bx, by - 7, bw, 14);
+  var headY = p.y - (u.kind === 'king' ? 226 : u.kind === 'skitter' ? 88 : 148);
+  var bw = 92, bx = p.x - bw / 2, by = headY;
+  ctx.fillStyle = 'rgba(4,18,22,.88)'; SB.rr(ctx, bx - 2, by - 13, bw + 4, 26, 6); ctx.fill();
+  ctx.fillStyle = '#37474f'; ctx.fillRect(bx, by - 9, bw, 18);
   var frac = Math.max(0, u.hp / u.maxHp);
   ctx.fillStyle = u.side === 'warden' ? '#66bb6a' : (frac > 0.4 ? '#ef5350' : '#ff9800');
-  ctx.fillRect(bx, by - 7, bw * frac, 14);
-  SB.outlineText(ctx, u.hp + '/' + u.maxHp, p.x, by, 14, '#ffffff');
+  ctx.fillRect(bx, by - 9, bw * frac, 18);
+  SB.outlineText(ctx, u.hp + '/' + u.maxHp, p.x, by, 17, '#ffffff');
   u._sx = p.x; u._sy = p.y; u._headY = headY;
 }
 
@@ -443,18 +467,18 @@ function drawChip(ctx, u, now) {
     bg = 'rgba(84,16,22,.94)';
     border = (G.phase === 'player' && SB.canPuppet(u)) ? '#ffd54f' : '#e57373';
   }
-  ctx.font = 'bold 16px Georgia, serif';
-  var w = ctx.measureText(label).width + 20;
-  var stagger = ((u.x + u.y) % 2) * -20;
-  var x = u._sx - w / 2, y = u._headY - 42 + stagger;
-  ctx.fillStyle = bg; SB.rr(ctx, x, y, w, 28, 8); ctx.fill();
+  ctx.font = 'bold 20px Georgia, serif';
+  var w = ctx.measureText(label).width + 24;
+  var stagger = ((u.x * 2 + u.y) % 3) * -26;
+  var x = u._sx - w / 2, y = u._headY - 54 + stagger;
+  ctx.fillStyle = bg; SB.rr(ctx, x, y, w, 36, 9); ctx.fill();
   ctx.strokeStyle = border; ctx.lineWidth = 2.5; ctx.stroke();
-  SB.text(ctx, label, u._sx, y + 14, 16, '#fff3e0', 'center');
+  SB.text(ctx, label, u._sx, y + 18, 20, '#fff3e0', 'center');
 }
 
 /* puppeteer hands + strings */
 function drawHand(ctx, cx, cy, flip) {
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(flip * 1.45, 1.45);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(flip * 1.8, 1.8);
   ctx.strokeStyle = '#12090c'; ctx.lineCap = 'round';
   /* fingers reaching down */
   var fingers = [[-34, 44], [-14, 56], [6, 58], [24, 48], [38, 26]];
@@ -468,7 +492,7 @@ function drawHand(ctx, cx, cy, flip) {
   ctx.strokeStyle = 'rgba(255,205,120,.75)'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.ellipse(0, 0, 38, 26, -0.25, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
   ctx.restore();
-  return fingers.map(function (f) { return { x: cx + flip * f[0] * 1.45, y: cy + f[1] * 1.45 }; });
+  return fingers.map(function (f) { return { x: cx + flip * f[0] * 1.8, y: cy + f[1] * 1.8 }; });
 }
 
 function strings(ctx, now) {
@@ -478,41 +502,41 @@ function strings(ctx, now) {
   SB.enemies().forEach(function (e) {
     if (!SB.alive(e) || e._sx == null) return;
     if (G.puppet && G.puppet.id === e.id) return;
-    ctx.beginPath(); ctx.moveTo(460, 62);
-    ctx.quadraticCurveTo((460 + e._sx) / 2, (62 + e._headY) / 2 - 14, e._sx, e._headY + 8);
+    ctx.beginPath(); ctx.moveTo(505, 56);
+    ctx.quadraticCurveTo((505 + e._sx) / 2, (56 + e._headY) / 2 - 14, e._sx, e._headY + 8);
     ctx.stroke();
   });
   if (!G.puppet) return;
   var p = SB.unit(G.puppet.id);
   if (!p || p._sx == null) return;
   var dest = SB.iso(G.puppet.dest.x, G.puppet.dest.y);
-  var destLift = SB.tileAt(G.puppet.dest.x, G.puppet.dest.y) === 'H' ? 14 : 0;
-  var head = { x: dest.x, y: dest.y - destLift - 112 };
+  var destLift = SB.tileAt(G.puppet.dest.x, G.puppet.dest.y) === 'H' ? 18 : 0;
+  var head = { x: dest.x, y: dest.y - destLift - 146 };
   /* ghost of the puppet at his destination */
   if (G.puppet.dest.x !== p.x || G.puppet.dest.y !== p.y) {
     ctx.save();
-    ctx.translate(dest.x, dest.y - destLift + 2); ctx.scale(1.38, 1.38);
+    ctx.translate(dest.x, dest.y - destLift + 2); ctx.scale(1.62, 1.62);
     ctx.translate(-dest.x, -(dest.y - destLift + 2));
     drawFigure(ctx, p, dest.x, dest.y - destLift + 2, true);
     ctx.restore();
-    SB.outlineText(ctx, 'stands here', dest.x, dest.y - destLift + 30, 14, '#ffe082');
+    SB.outlineText(ctx, 'stands here', dest.x, dest.y - destLift + 40, 17, '#ffe082');
   }
   /* tether lines: warden spools -> puppet */
   SB.tetherSources(p).forEach(function (w) {
     if (w._sx == null) return;
-    ctx.strokeStyle = w.color; ctx.lineWidth = 3.6; ctx.setLineDash([8, 5]);
+    ctx.strokeStyle = w.color; ctx.lineWidth = 4.6; ctx.setLineDash([8, 5]);
     ctx.beginPath(); ctx.moveTo(w._sx + 24, w._sy - 46);
     ctx.quadraticCurveTo((w._sx + head.x) / 2, Math.min(w._sy, head.y) - 56, head.x, head.y + 20);
     ctx.stroke(); ctx.setLineDash([]);
-    SB.outlineText(ctx, '🧵 ' + w.name, (w._sx + head.x) / 2, Math.min(w._sy, head.y) - 64, 14, w.color);
+    SB.outlineText(ctx, '🧵 ' + w.name, (w._sx + head.x) / 2, Math.min(w._sy, head.y) - 72, 17, w.color);
   });
   /* frozen mid-strike: bright slash arc puppet -> victim, concept in one glance */
   if (G.puppet.targetId) {
     var vic = SB.unit(G.puppet.targetId);
     if (vic && vic._sx != null) {
-      var sx0 = dest.x + 34, sy0 = dest.y - destLift - 66;
-      var tx0 = vic._sx - 26, ty0 = vic._sy - 62;
-      ctx.strokeStyle = 'rgba(255,240,180,.95)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      var sx0 = dest.x + 44, sy0 = dest.y - destLift - 88;
+      var tx0 = vic._sx - 34, ty0 = vic._sy - 82;
+      ctx.strokeStyle = 'rgba(255,240,180,.95)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(sx0, sy0);
       ctx.quadraticCurveTo((sx0 + tx0) / 2, Math.min(sy0, ty0) - 44, tx0, ty0); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,90,90,.9)'; ctx.lineWidth = 3;
@@ -530,9 +554,9 @@ function strings(ctx, now) {
     }
   }
   /* the puppeteer's hands and bright strings */
-  var left = drawHand(ctx, 196, 100, 1), right = drawHand(ctx, 724, 100, -1);
+  var left = drawHand(ctx, 150, 84, 1), right = drawHand(ctx, 872, 84, -1);
   var anchors = [head, { x: head.x - 40, y: head.y + 58 }, { x: head.x + 40, y: head.y + 58 }];
-  ctx.strokeStyle = 'rgba(255,236,170,.98)'; ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,236,170,.98)'; ctx.lineWidth = 4;
   [left[1], left[3], right[1], right[3]].forEach(function (tip, i) {
     var a = anchors[i % anchors.length];
     ctx.beginPath(); ctx.moveTo(tip.x, tip.y);

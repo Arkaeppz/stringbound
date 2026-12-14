@@ -6,7 +6,7 @@ window.SB = window.SB || {};
 SB.buttons = [];
 
 function panel(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(9,28,34,.92)'; SB.rr(ctx, x, y, w, h, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(9,28,34,.90)'; SB.rr(ctx, x, y, w, h, 12); ctx.fill();
   ctx.strokeStyle = 'rgba(255,205,120,.45)'; ctx.lineWidth = 2; ctx.stroke();
 }
 function wrap(ctx, text, x, y, maxW, size, color, lineH) {
@@ -37,31 +37,31 @@ var SHORT = { mira: 'Mira', bram: 'Bram', sella: 'Sella', odric: 'Odric',
 
 function topStrip(ctx) {
   var G = SB.G;
-  ctx.fillStyle = 'rgba(6,20,25,.94)'; ctx.fillRect(0, 0, SB.W, 64);
-  ctx.fillStyle = 'rgba(255,205,120,.6)'; ctx.fillRect(0, 64, SB.W, 2);
-  SB.text(ctx, 'STRINGBOUND', 16, 21, 30, '#ffe082');
-  SB.text(ctx, 'NO SWORDS OF YOUR OWN — 1 PUPPET/TURN, HIS SWORD IS YOURS', 16, 49, 16.5, '#ffd54f');
+  ctx.fillStyle = 'rgba(6,20,25,.96)'; ctx.fillRect(0, 0, SB.W, 56);
+  ctx.fillStyle = 'rgba(255,205,120,.6)'; ctx.fillRect(0, 56, SB.W, 2);
+  SB.text(ctx, 'STRINGBOUND', 16, 18, 29, '#ffe082');
+  SB.text(ctx, 'NO SWORDS OF YOUR OWN — 1 PUPPET/TURN, HIS SWORD IS YOURS', 16, 43, 17, '#ffd54f');
   /* turn order: wardens act, then the telegraphed enemy phase */
   var order = SB.wardens().concat(SB.enemies());
   var x = 612;
-  ctx.fillStyle = '#8a6a1c'; SB.rr(ctx, x, 6, 54, 52, 8); ctx.fill();
+  ctx.fillStyle = '#8a6a1c'; SB.rr(ctx, x, 4, 54, 48, 8); ctx.fill();
   ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.stroke();
-  SB.text(ctx, 'TURN', x + 27, 20, 12, '#fff8e1', 'center');
-  SB.text(ctx, String(G.turn), x + 27, 42, 22, '#fff8e1', 'center');
+  SB.text(ctx, 'TURN', x + 27, 16, 12, '#fff8e1', 'center');
+  SB.text(ctx, String(G.turn), x + 27, 38, 22, '#fff8e1', 'center');
   x += 58;
   order.forEach(function (u) {
     var dead = !SB.alive(u);
     var active = (u.side === 'warden' && G.selectedId === u.id && G.phase === 'player') ||
                  (G.puppet && G.puppet.id === u.id);
     ctx.fillStyle = dead ? 'rgba(38,50,56,.8)' : u.side === 'warden' ? 'rgba(23,62,73,.95)' : 'rgba(84,16,22,.9)';
-    SB.rr(ctx, x, 6, 52, 52, 8); ctx.fill();
+    SB.rr(ctx, x, 4, 52, 48, 8); ctx.fill();
     ctx.strokeStyle = active ? '#ffd54f' : u.color;
     ctx.lineWidth = active ? 3.5 : 1.8; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + 26, 19, 9, 0, 7);
+    ctx.beginPath(); ctx.arc(x + 26, 16, 9, 0, 7);
     ctx.fillStyle = dead ? '#546e7a' : u.color; ctx.fill();
-    SB.text(ctx, (u.captain ? '★' : '') + SHORT[u.kind], x + 26, 37, 11.5,
+    SB.text(ctx, (u.captain ? '★' : '') + SHORT[u.kind], x + 26, 34, 11.5,
       dead ? '#78909c' : '#ffffff', 'center');
-    SB.text(ctx, dead ? 'DOWN' : u.hp + ' hp', x + 26, 50, 11.5,
+    SB.text(ctx, dead ? 'DOWN' : u.hp + ' hp', x + 26, 46, 11.5,
       dead ? '#78909c' : '#ffe082', 'center');
     x += 55;
   });
@@ -76,8 +76,8 @@ function forecastBox(ctx, x, y, w) {
     y = wrap(ctx, p.name + ' strikes ' + t.name + ' — his own ' +
       (p.kind === 'hexer' ? 'hex' : p.kind === 'lancer' ? 'lance' : 'sword') + ', your order.',
       x, y, w, 16, '#ffffff', 21);
-    SB.text(ctx, 'DMG ' + f.dmg, x, y + 16, 34, '#ffd54f');
-    SB.text(ctx, f.hit + '% hit', x + 148, y + 16, 18, '#b3e5fc');
+    SB.text(ctx, 'DMG ' + f.dmg, x, y + 18, 40, '#ffd54f');
+    SB.text(ctx, f.hit + '% hit', x + 162, y + 18, 19, '#b3e5fc');
     y += 48;
     if (f.kill) {
       ctx.fillStyle = 'rgba(183,28,28,.92)'; SB.rr(ctx, x, y - 16, w, 36, 8); ctx.fill();
@@ -123,8 +123,8 @@ function forecastBox(ctx, x, y, w) {
 }
 
 function rail(ctx) {
-  var G = SB.G, x = 1012, y = 74, w = 256;
-  panel(ctx, x, y, w, 630);
+  var G = SB.G, x = 1016, y = 66, w = 252;
+  panel(ctx, x, y, w, 662);
   var ix = x + 14, iw = w - 28, cy = y + 24;
   SB.text(ctx, SB.map().name, ix, cy, 17, '#ffe082'); cy += 26;
   var left = SB.enemies().filter(SB.alive).length;
@@ -185,8 +185,7 @@ function rail(ctx) {
 
 function legendAndHint(ctx) {
   /* one slim strip: the board owns the frame, text serves it */
-  var G = SB.G, x = 16, y = 650, w = 980;
-  panel(ctx, x, y, w, 54);
+  var G = SB.G, x = 84, y = 694;
   var hint;
   if (G.phase === 'puppetMove') hint = 'Move the puppet — spotlight +4 dmg, trapdoor −5. Esc cancels.';
   else if (G.phase === 'puppetTarget') hint = G.puppet && G.puppet.targetId
@@ -196,32 +195,32 @@ function legendAndHint(ctx) {
   else if (G.restringArmed) hint = 'Mira: click another enemy in her tether to swap the puppet.';
   else if (G.mapIdx === 0 && G.turn <= 2) hint = SB.map().hints[Math.min(G.turn - 1, 2)];
   else hint = SB.map().hints[0] || 'Move wardens, puppet one enemy, read the intents, end turn.';
-  SB.text(ctx, '💡 ' + hint, x + 18, y + 27, 17, '#ffe082');
+  SB.outlineText(ctx, '💡 ' + hint, x, y, 17, '#ffe082', 'left');
 }
 
 function actionBar(ctx) {
-  var G = SB.G, y = 716;
-  ctx.fillStyle = 'rgba(6,20,25,.95)'; ctx.fillRect(0, y, SB.W, 84);
+  var G = SB.G, y = 736;
+  ctx.fillStyle = 'rgba(6,20,25,.95)'; ctx.fillRect(0, y, SB.W, 64);
   ctx.fillStyle = 'rgba(255,205,120,.6)'; ctx.fillRect(0, y, SB.W, 2);
   var sel = SB.unit(G.selectedId);
   var phaseLabel = G.phase === 'enemy' ? 'ENEMY PHASE'
     : G.puppet ? 'PUPPET: ' + SB.unit(G.puppet.id).name.toUpperCase()
     : G.puppetDone ? 'PUPPET SPENT — POSITION & END TURN'
     : 'YOUR TURN — PUPPET ONE ENEMY';
-  SB.text(ctx, phaseLabel, 16, y + 42, 16, '#ffe082');
+  SB.text(ctx, phaseLabel, 16, y + 32, 17, '#ffe082');
   var bx = 336;
-  SB.button(ctx, bx, y + 14, 104, 56, 'undo', '↩ Undo (U)',
+  SB.button(ctx, bx, y + 9, 104, 48, 'undo', '↩ Undo (U)',
     !!G.lastMove && !G.puppetDone && G.phase === 'player' && !G.busy); bx += 112;
-  SB.button(ctx, bx, y + 14, 176, 56, 'ability',
+  SB.button(ctx, bx, y + 9, 176, 48, 'ability',
     sel ? '✦ ' + sel.ability + ' (Q)' : '✦ Ability',
     !!sel && SB.alive(sel) && !sel.abilityUsed && !G.busy &&
     (G.phase === 'player' || (sel.kind === 'mira' && G.puppet))); bx += 184;
-  SB.button(ctx, bx, y + 10, 224, 64, 'pull', '🎭 PULL THE STRINGS',
+  SB.button(ctx, bx, y + 6, 224, 54, 'pull', '🎭 PULL THE STRINGS',
     !!(G.puppet && G.puppet.targetId) && !G.busy, true); bx += 232;
-  SB.button(ctx, bx, y + 14, 132, 56, 'end', 'End Turn (E)',
+  SB.button(ctx, bx, y + 9, 132, 48, 'end', 'End Turn (E)',
     G.phase === 'player' && !G.busy); bx += 140;
-  SB.button(ctx, bx, y + 14, 104, 56, 'missions', 'Missions', !G.busy); bx += 112;
-  SB.button(ctx, bx, y + 14, 104, 56, 'restart', 'Restart', !G.busy);
+  SB.button(ctx, bx, y + 9, 104, 48, 'missions', 'Missions', !G.busy); bx += 112;
+  SB.button(ctx, bx, y + 9, 104, 48, 'restart', 'Restart', !G.busy);
 }
 
 SB.drawHud = function (ctx) {
