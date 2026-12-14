@@ -6,7 +6,7 @@ window.SB = window.SB || {};
 SB.buttons = [];
 
 function panel(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(9,28,34,.90)'; SB.rr(ctx, x, y, w, h, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(43,20,16,.94)'; SB.rr(ctx, x, y, w, h, 12); ctx.fill();
   ctx.strokeStyle = 'rgba(255,205,120,.45)'; ctx.lineWidth = 2; ctx.stroke();
 }
 function wrap(ctx, text, x, y, maxW, size, color, lineH) {
@@ -23,9 +23,9 @@ function wrap(ctx, text, x, y, maxW, size, color, lineH) {
 }
 SB.button = function (ctx, x, y, w, h, id, label, enabled, gold) {
   SB.buttons.push({ x: x, y: y, w: w, h: h, id: id, enabled: !!enabled });
-  ctx.fillStyle = !enabled ? 'rgba(38,50,56,.85)' : gold ? '#8a6a1c' : '#173e49';
+  ctx.fillStyle = !enabled ? 'rgba(38,50,56,.85)' : gold ? '#8a6a1c' : '#7a3b1e';
   SB.rr(ctx, x, y, w, h, 9); ctx.fill();
-  ctx.strokeStyle = !enabled ? 'rgba(120,144,156,.5)' : gold ? '#ffd54f' : 'rgba(150,220,235,.7)';
+  ctx.strokeStyle = !enabled ? 'rgba(120,144,156,.5)' : gold ? '#ffd54f' : 'rgba(255,205,140,.75)';
   ctx.lineWidth = gold && enabled ? 3 : 2; ctx.stroke();
   SB.text(ctx, label, x + w / 2, y + h / 2, label.length > 22 ? 14 : 16,
     enabled ? '#fff8e1' : '#78909c', 'center');
@@ -37,7 +37,7 @@ var SHORT = { mira: 'Mira', bram: 'Bram', sella: 'Sella', odric: 'Odric',
 
 function topStrip(ctx) {
   var G = SB.G;
-  ctx.fillStyle = 'rgba(6,20,25,.96)'; ctx.fillRect(0, 0, SB.W, 56);
+  ctx.fillStyle = 'rgba(38,16,12,.97)'; ctx.fillRect(0, 0, SB.W, 56);
   ctx.fillStyle = 'rgba(255,205,120,.6)'; ctx.fillRect(0, 56, SB.W, 2);
   SB.text(ctx, 'STRINGBOUND', 16, 18, 29, '#ffe082');
   SB.text(ctx, 'NO SWORDS OF YOUR OWN — 1 PUPPET/TURN, HIS SWORD IS YOURS', 16, 43, 17, '#ffd54f');
@@ -53,7 +53,7 @@ function topStrip(ctx) {
     var dead = !SB.alive(u);
     var active = (u.side === 'warden' && G.selectedId === u.id && G.phase === 'player') ||
                  (G.puppet && G.puppet.id === u.id);
-    ctx.fillStyle = dead ? 'rgba(38,50,56,.8)' : u.side === 'warden' ? 'rgba(23,62,73,.95)' : 'rgba(84,16,22,.9)';
+    ctx.fillStyle = dead ? 'rgba(38,50,56,.8)' : u.side === 'warden' ? 'rgba(122,59,30,.95)' : 'rgba(84,16,22,.9)';
     SB.rr(ctx, x, 4, 52, 48, 8); ctx.fill();
     ctx.strokeStyle = active ? '#ffd54f' : u.color;
     ctx.lineWidth = active ? 3.5 : 1.8; ctx.stroke();
@@ -200,7 +200,7 @@ function legendAndHint(ctx) {
 
 function actionBar(ctx) {
   var G = SB.G, y = 736;
-  ctx.fillStyle = 'rgba(6,20,25,.95)'; ctx.fillRect(0, y, SB.W, 64);
+  ctx.fillStyle = 'rgba(38,16,12,.97)'; ctx.fillRect(0, y, SB.W, 64);
   ctx.fillStyle = 'rgba(255,205,120,.6)'; ctx.fillRect(0, y, SB.W, 2);
   var sel = SB.unit(G.selectedId);
   var phaseLabel = G.phase === 'enemy' ? 'ENEMY PHASE'
@@ -235,11 +235,11 @@ SB.drawHud = function (ctx) {
 SB.drawMenu = function (ctx, now) {
   SB.buttons = [];
   var g = ctx.createRadialGradient(640, 300, 60, 640, 420, 760);
-  g.addColorStop(0, '#17414d'); g.addColorStop(0.6, '#0d2830'); g.addColorStop(1, '#07161a');
+  g.addColorStop(0, '#6b2d3a'); g.addColorStop(0.6, '#47202c'); g.addColorStop(1, '#241009');
   ctx.fillStyle = g; ctx.fillRect(0, 0, SB.W, SB.H);
   [0, 1216].forEach(function (x0) {
     for (var i = 0; i < 8; i++) {
-      ctx.fillStyle = i % 2 ? '#4a1420' : '#5d1a29';
+      ctx.fillStyle = i % 2 ? '#6d142c' : '#a82644';
       ctx.fillRect(x0 + i * 8, 0, 8, SB.H);
     }
   });
@@ -289,7 +289,7 @@ SB.drawMenu = function (ctx, now) {
 
 SB.drawEnd = function (ctx) {
   var G = SB.G, win = G.screen === 'win';
-  ctx.fillStyle = 'rgba(4,14,18,.72)'; ctx.fillRect(0, 0, SB.W, SB.H);
+  ctx.fillStyle = 'rgba(30,10,6,.72)'; ctx.fillRect(0, 0, SB.W, SB.H);
   panel(ctx, 340, 210, 600, 380);
   SB.outlineText(ctx, win ? '🎭 THE STRINGS HOLD' : 'THE STRINGS ARE CUT', 640, 282, 44,
     win ? '#ffe082' : '#ff8a80');
