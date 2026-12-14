@@ -1,7 +1,8 @@
 # STRINGBOUND
 
-[![Make.fun bounty](https://img.shields.io/badge/Make.fun-best--turn--based--tactics--game-gold)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
-[![Play the bounty](https://img.shields.io/badge/▶-enter%20on%20make.fun-purple)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
+[![make.fun · best-turn-based-tactics-game-20261213-1600](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/Arkaeppz/stringbound/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/Arkaeppz/stringbound/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
 **YOUR KNIGHTS CARRY NO SWORDS — 1 PUPPET A TURN, HIS SWORD IS YOURS.**
 
