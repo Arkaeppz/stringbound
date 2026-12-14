@@ -4,7 +4,7 @@
    Single job: draw the battle. HUD panels live in hud.js. */
 window.SB = window.SB || {};
 
-SB.BOARD = { cx: 495, top: 150, tw: 100, th: 50 };
+SB.BOARD = { cx: 460, top: 172, tw: 120, th: 60 };
 SB.iso = function (x, y) {
   var b = SB.BOARD;
   return { x: b.cx + (x - y) * b.tw / 2, y: b.top + (x + y) * b.th / 2 };
@@ -60,16 +60,16 @@ function backdrop(ctx, now) {
   g.addColorStop(0, '#0a1e24'); g.addColorStop(0.55, '#10303a'); g.addColorStop(1, '#07161a');
   ctx.fillStyle = g; ctx.fillRect(0, 0, SB.W, SB.H);
   /* warm spotlight cone over the board */
-  var cone = ctx.createRadialGradient(495, 120, 40, 495, 380, 560);
-  cone.addColorStop(0, 'rgba(255,205,120,.30)');
-  cone.addColorStop(0.6, 'rgba(255,180,90,.10)');
+  var cone = ctx.createRadialGradient(460, 110, 40, 460, 400, 620);
+  cone.addColorStop(0, 'rgba(255,205,120,.34)');
+  cone.addColorStop(0.6, 'rgba(255,180,90,.12)');
   cone.addColorStop(1, 'rgba(255,180,90,0)');
-  ctx.fillStyle = cone; ctx.fillRect(0, 60, 950, 660);
+  ctx.fillStyle = cone; ctx.fillRect(0, 60, 1010, 660);
   ctx.beginPath();
-  ctx.moveTo(451, 64); ctx.lineTo(539, 64); ctx.lineTo(880, 620); ctx.lineTo(70, 620);
-  ctx.closePath(); ctx.fillStyle = 'rgba(255,214,140,.05)'; ctx.fill();
+  ctx.moveTo(406, 64); ctx.lineTo(514, 64); ctx.lineTo(960, 640); ctx.lineTo(10, 640);
+  ctx.closePath(); ctx.fillStyle = 'rgba(255,214,140,.06)'; ctx.fill();
   /* side stage curtains */
-  [0, 918].forEach(function (x0) {
+  [0, 966].forEach(function (x0) {
     for (var i = 0; i < 5; i++) {
       ctx.fillStyle = i % 2 ? '#4a1420' : '#5d1a29';
       ctx.fillRect(x0 + i * 7, 64, 7, 648);
@@ -78,8 +78,8 @@ function backdrop(ctx, now) {
   });
   /* floorboards under the diamond */
   ctx.strokeStyle = 'rgba(255,205,120,.07)'; ctx.lineWidth = 2;
-  for (var y = 560; y < 712; y += 22) {
-    ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(908, y); ctx.stroke();
+  for (var y = 580; y < 712; y += 22) {
+    ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(990, y); ctx.stroke();
   }
   ctx.fillStyle = 'rgba(255,230,180,.5)';
   dust.forEach(function (d, i) {
@@ -382,8 +382,8 @@ function unitScreenPos(u, now) {
 function drawUnit(ctx, u, now) {
   var G = SB.G, p = unitScreenPos(u, now);
   /* shadow + team ring */
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 30, 11, 0, 0, 7);
-  ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 5, 40, 14, 0, 0, 7);
+  ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.fill();
   if (!SB.alive(u)) {
     ctx.beginPath(); ctx.ellipse(p.x, p.y, 26, 10, 0, 0, 7);
     ctx.fillStyle = '#455a60'; ctx.fill();
@@ -392,32 +392,36 @@ function drawUnit(ctx, u, now) {
   }
   var isPuppet = G.puppet && G.puppet.id === u.id;
   var tetherable = u.side === 'enemy' && G.phase === 'player' && SB.canPuppet(u);
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 32, 12, 0, 0, 7);
-  ctx.strokeStyle = u.side === 'warden' ? u.color : 'rgba(255,82,82,.85)';
-  ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 42, 15, 0, 0, 7);
+  ctx.strokeStyle = u.side === 'warden' ? u.color : 'rgba(255,82,82,.9)';
+  ctx.lineWidth = 4; ctx.stroke();
   if (G.selectedId === u.id && u.side === 'warden') {
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 39, 15, 0, 0, 7);
-    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 50, 18, 0, 0, 7);
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4; ctx.stroke();
   }
   if (tetherable || isPuppet) {
-    var pulse = 40 + 4 * Math.sin(now / 220);
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, pulse, pulse * 0.38, 0, 0, 7);
-    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 3.5; ctx.stroke();
+    var pulse = 52 + 5 * Math.sin(now / 220);
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, pulse, pulse * 0.38, 0, 0, 7);
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4.5; ctx.stroke();
   }
   if (u.side === 'warden' && u.moved && G.phase === 'player') ctx.globalAlpha = 0.82;
+  /* figures drawn 1.38x — silhouettes must read at judge size */
+  ctx.save();
+  ctx.translate(p.x, p.y + 2); ctx.scale(1.38, 1.38); ctx.translate(-p.x, -(p.y + 2));
   drawFigure(ctx, u, p.x, p.y + 2, false);
+  ctx.restore();
   ctx.globalAlpha = 1;
   /* name under the tile */
-  SB.outlineText(ctx, u.name, p.x, p.y + 24, 13, u.side === 'warden' ? '#e8f6ff' : '#ffcdd2');
+  SB.outlineText(ctx, u.name, p.x, p.y + 30, 16, u.side === 'warden' ? '#e8f6ff' : '#ffcdd2');
   /* HP bar with numbers, above the head */
-  var headY = p.y - (u.kind === 'king' ? 140 : u.kind === 'skitter' ? 52 : 92);
-  var bw = 56, bx = p.x - bw / 2, by = headY;
-  ctx.fillStyle = 'rgba(4,18,22,.85)'; SB.rr(ctx, bx - 2, by - 9, bw + 4, 18, 5); ctx.fill();
-  ctx.fillStyle = '#37474f'; ctx.fillRect(bx, by - 6, bw, 12);
+  var headY = p.y - (u.kind === 'king' ? 188 : u.kind === 'skitter' ? 70 : 122);
+  var bw = 72, bx = p.x - bw / 2, by = headY;
+  ctx.fillStyle = 'rgba(4,18,22,.88)'; SB.rr(ctx, bx - 2, by - 11, bw + 4, 22, 6); ctx.fill();
+  ctx.fillStyle = '#37474f'; ctx.fillRect(bx, by - 7, bw, 14);
   var frac = Math.max(0, u.hp / u.maxHp);
   ctx.fillStyle = u.side === 'warden' ? '#66bb6a' : (frac > 0.4 ? '#ef5350' : '#ff9800');
-  ctx.fillRect(bx, by - 6, bw * frac, 12);
-  SB.outlineText(ctx, u.hp + '/' + u.maxHp, p.x, by, 12, '#ffffff');
+  ctx.fillRect(bx, by - 7, bw * frac, 14);
+  SB.outlineText(ctx, u.hp + '/' + u.maxHp, p.x, by, 14, '#ffffff');
   u._sx = p.x; u._sy = p.y; u._headY = headY;
 }
 
@@ -439,18 +443,18 @@ function drawChip(ctx, u, now) {
     bg = 'rgba(84,16,22,.94)';
     border = (G.phase === 'player' && SB.canPuppet(u)) ? '#ffd54f' : '#e57373';
   }
-  ctx.font = 'bold 14px Georgia, serif';
-  var w = ctx.measureText(label).width + 18;
-  var stagger = ((u.x + u.y) % 2) * -16;
-  var x = u._sx - w / 2, y = u._headY - 34 + stagger;
-  ctx.fillStyle = bg; SB.rr(ctx, x, y, w, 24, 7); ctx.fill();
-  ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke();
-  SB.text(ctx, label, u._sx, y + 12, 14, '#fff3e0', 'center');
+  ctx.font = 'bold 16px Georgia, serif';
+  var w = ctx.measureText(label).width + 20;
+  var stagger = ((u.x + u.y) % 2) * -20;
+  var x = u._sx - w / 2, y = u._headY - 42 + stagger;
+  ctx.fillStyle = bg; SB.rr(ctx, x, y, w, 28, 8); ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 2.5; ctx.stroke();
+  SB.text(ctx, label, u._sx, y + 14, 16, '#fff3e0', 'center');
 }
 
 /* puppeteer hands + strings */
 function drawHand(ctx, cx, cy, flip) {
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(flip, 1);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(flip * 1.45, 1.45);
   ctx.strokeStyle = '#12090c'; ctx.lineCap = 'round';
   /* fingers reaching down */
   var fingers = [[-34, 44], [-14, 56], [6, 58], [24, 48], [38, 26]];
@@ -464,18 +468,18 @@ function drawHand(ctx, cx, cy, flip) {
   ctx.strokeStyle = 'rgba(255,205,120,.75)'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.ellipse(0, 0, 38, 26, -0.25, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
   ctx.restore();
-  return fingers.map(function (f) { return { x: cx + flip * f[0], y: cy + f[1] }; });
+  return fingers.map(function (f) { return { x: cx + flip * f[0] * 1.45, y: cy + f[1] * 1.45 }; });
 }
 
 function strings(ctx, now) {
   var G = SB.G;
   /* faint strings on every enemy — they are all marionettes */
-  ctx.strokeStyle = 'rgba(255,240,200,.14)'; ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(255,240,200,.22)'; ctx.lineWidth = 1.8;
   SB.enemies().forEach(function (e) {
     if (!SB.alive(e) || e._sx == null) return;
     if (G.puppet && G.puppet.id === e.id) return;
-    ctx.beginPath(); ctx.moveTo(495, 62);
-    ctx.quadraticCurveTo((495 + e._sx) / 2, (62 + e._headY) / 2 - 14, e._sx, e._headY + 8);
+    ctx.beginPath(); ctx.moveTo(460, 62);
+    ctx.quadraticCurveTo((460 + e._sx) / 2, (62 + e._headY) / 2 - 14, e._sx, e._headY + 8);
     ctx.stroke();
   });
   if (!G.puppet) return;
@@ -483,25 +487,52 @@ function strings(ctx, now) {
   if (!p || p._sx == null) return;
   var dest = SB.iso(G.puppet.dest.x, G.puppet.dest.y);
   var destLift = SB.tileAt(G.puppet.dest.x, G.puppet.dest.y) === 'H' ? 14 : 0;
-  var head = { x: dest.x, y: dest.y - destLift - 84 };
+  var head = { x: dest.x, y: dest.y - destLift - 112 };
   /* ghost of the puppet at his destination */
   if (G.puppet.dest.x !== p.x || G.puppet.dest.y !== p.y) {
+    ctx.save();
+    ctx.translate(dest.x, dest.y - destLift + 2); ctx.scale(1.38, 1.38);
+    ctx.translate(-dest.x, -(dest.y - destLift + 2));
     drawFigure(ctx, p, dest.x, dest.y - destLift + 2, true);
-    SB.outlineText(ctx, 'stands here', dest.x, dest.y - destLift + 24, 12, '#ffe082');
+    ctx.restore();
+    SB.outlineText(ctx, 'stands here', dest.x, dest.y - destLift + 30, 14, '#ffe082');
   }
   /* tether lines: warden spools -> puppet */
   SB.tetherSources(p).forEach(function (w) {
     if (w._sx == null) return;
-    ctx.strokeStyle = w.color; ctx.lineWidth = 2.6; ctx.setLineDash([7, 5]);
-    ctx.beginPath(); ctx.moveTo(w._sx + 18, w._sy - 34);
-    ctx.quadraticCurveTo((w._sx + head.x) / 2, Math.min(w._sy, head.y) - 46, head.x, head.y + 16);
+    ctx.strokeStyle = w.color; ctx.lineWidth = 3.6; ctx.setLineDash([8, 5]);
+    ctx.beginPath(); ctx.moveTo(w._sx + 24, w._sy - 46);
+    ctx.quadraticCurveTo((w._sx + head.x) / 2, Math.min(w._sy, head.y) - 56, head.x, head.y + 20);
     ctx.stroke(); ctx.setLineDash([]);
-    SB.outlineText(ctx, '🧵 ' + w.name, (w._sx + head.x) / 2, Math.min(w._sy, head.y) - 52, 12, w.color);
+    SB.outlineText(ctx, '🧵 ' + w.name, (w._sx + head.x) / 2, Math.min(w._sy, head.y) - 64, 14, w.color);
   });
+  /* frozen mid-strike: bright slash arc puppet -> victim, concept in one glance */
+  if (G.puppet.targetId) {
+    var vic = SB.unit(G.puppet.targetId);
+    if (vic && vic._sx != null) {
+      var sx0 = dest.x + 34, sy0 = dest.y - destLift - 66;
+      var tx0 = vic._sx - 26, ty0 = vic._sy - 62;
+      ctx.strokeStyle = 'rgba(255,240,180,.95)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(sx0, sy0);
+      ctx.quadraticCurveTo((sx0 + tx0) / 2, Math.min(sy0, ty0) - 44, tx0, ty0); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,90,90,.9)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx0, sy0 + 9);
+      ctx.quadraticCurveTo((sx0 + tx0) / 2, Math.min(sy0, ty0) - 34, tx0, ty0 + 9); ctx.stroke();
+      /* impact star on the victim */
+      ctx.fillStyle = '#ffe082';
+      ctx.beginPath();
+      for (var s2 = 0; s2 < 8; s2++) {
+        var ang = s2 * Math.PI / 4, rad = s2 % 2 ? 9 : 24;
+        var px2 = tx0 + Math.cos(ang) * rad, py2 = ty0 + Math.sin(ang) * rad;
+        if (s2 === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+  }
   /* the puppeteer's hands and bright strings */
-  var left = drawHand(ctx, 313, 104, 1), right = drawHand(ctx, 677, 104, -1);
-  var anchors = [head, { x: head.x - 30, y: head.y + 44 }, { x: head.x + 30, y: head.y + 44 }];
-  ctx.strokeStyle = 'rgba(255,236,170,.95)'; ctx.lineWidth = 2;
+  var left = drawHand(ctx, 196, 100, 1), right = drawHand(ctx, 724, 100, -1);
+  var anchors = [head, { x: head.x - 40, y: head.y + 58 }, { x: head.x + 40, y: head.y + 58 }];
+  ctx.strokeStyle = 'rgba(255,236,170,.98)'; ctx.lineWidth = 3;
   [left[1], left[3], right[1], right[3]].forEach(function (tip, i) {
     var a = anchors[i % anchors.length];
     ctx.beginPath(); ctx.moveTo(tip.x, tip.y);

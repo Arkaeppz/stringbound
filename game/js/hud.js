@@ -39,11 +39,11 @@ function topStrip(ctx) {
   var G = SB.G;
   ctx.fillStyle = 'rgba(6,20,25,.94)'; ctx.fillRect(0, 0, SB.W, 64);
   ctx.fillStyle = 'rgba(255,205,120,.6)'; ctx.fillRect(0, 64, SB.W, 2);
-  SB.text(ctx, 'STRINGBOUND', 16, 20, 26, '#ffe082');
-  SB.text(ctx, SB.LAW, 16, 47, 13.5, '#ffd54f');
+  SB.text(ctx, 'STRINGBOUND', 16, 21, 30, '#ffe082');
+  SB.text(ctx, 'NO SWORDS OF YOUR OWN — 1 PUPPET/TURN, HIS SWORD IS YOURS', 16, 49, 16.5, '#ffd54f');
   /* turn order: wardens act, then the telegraphed enemy phase */
   var order = SB.wardens().concat(SB.enemies());
-  var x = 548;
+  var x = 612;
   ctx.fillStyle = '#8a6a1c'; SB.rr(ctx, x, 6, 54, 52, 8); ctx.fill();
   ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.stroke();
   SB.text(ctx, 'TURN', x + 27, 20, 12, '#fff8e1', 'center');
@@ -69,26 +69,25 @@ function topStrip(ctx) {
 
 function forecastBox(ctx, x, y, w) {
   var G = SB.G;
-  SB.text(ctx, '🎭 PUPPET FORECAST', x, y, 17, '#ffe082'); y += 24;
+  SB.text(ctx, '🎭 PUPPET FORECAST', x, y, 18, '#ffe082'); y += 28;
   if (G.puppet && G.puppet.targetId) {
     var p = SB.unit(G.puppet.id), t = SB.unit(G.puppet.targetId);
     var f = SB.forecast(p, G.puppet.dest, t);
-    y = wrap(ctx, p.name + ' strikes ' + t.name + ' with his own ' +
-      (p.kind === 'hexer' ? 'hex' : p.kind === 'lancer' ? 'lance' : 'sword') + '.',
-      x, y, w, 15, '#ffffff', 19);
-    SB.text(ctx, 'DMG ' + f.dmg, x, y + 12, 30, '#ffd54f');
-    SB.text(ctx, f.hit + '% hit', x + 118, y + 12, 17, '#b3e5fc');
-    y += 38;
+    y = wrap(ctx, p.name + ' strikes ' + t.name + ' — his own ' +
+      (p.kind === 'hexer' ? 'hex' : p.kind === 'lancer' ? 'lance' : 'sword') + ', your order.',
+      x, y, w, 16, '#ffffff', 21);
+    SB.text(ctx, 'DMG ' + f.dmg, x, y + 16, 34, '#ffd54f');
+    SB.text(ctx, f.hit + '% hit', x + 148, y + 16, 18, '#b3e5fc');
+    y += 48;
     if (f.kill) {
-      ctx.fillStyle = 'rgba(183,28,28,.85)'; SB.rr(ctx, x, y - 13, w, 30, 7); ctx.fill();
-      SB.text(ctx, '☠ KILL — ' + t.name + ' falls (' + t.hp + ' hp)', x + w / 2, y + 2, 16, '#ffffff', 'center');
+      ctx.fillStyle = 'rgba(183,28,28,.92)'; SB.rr(ctx, x, y - 16, w, 36, 8); ctx.fill();
+      SB.text(ctx, '☠ KILL — ' + t.name + ' falls', x + w / 2, y + 2, 17, '#ffffff', 'center');
     } else {
-      SB.text(ctx, t.name + ' survives at ' + (t.hp - f.dmg) + ' hp', x, y + 2, 15, '#ffccbc');
+      SB.text(ctx, t.name + ' survives at ' + (t.hp - f.dmg) + ' hp', x, y + 2, 16, '#ffccbc');
     }
-    y += 26;
-    if (f.notes.length) y = wrap(ctx, f.notes.join(' · '), x, y, w, 13, '#a7e8f5', 17);
-    if (f.trapDmg) y = wrap(ctx, '⚠ Puppet lands on a trapdoor: he takes 5.', x, y, w, 13, '#ffb74d', 17);
-    y = wrap(ctx, 'Press PULL THE STRINGS (Enter) to resolve.', x, y, w, 13, '#c8e6c9', 17);
+    y += 32;
+    if (f.notes.length) y = wrap(ctx, f.notes.join(' · '), x, y, w, 14, '#a7e8f5', 18);
+    if (f.trapDmg) y = wrap(ctx, '⚠ Trapdoor: puppet takes 5.', x, y, w, 14, '#ffb74d', 18);
   } else if (G.puppet) {
     var pu = SB.unit(G.puppet.id);
     y = wrap(ctx, 'Strings on ' + pu.name + ' (dmg ' + pu.dmg + ', range ' + pu.range +
@@ -124,28 +123,27 @@ function forecastBox(ctx, x, y, w) {
 }
 
 function rail(ctx) {
-  var G = SB.G, x = 964, y = 74, w = 300;
+  var G = SB.G, x = 1012, y = 74, w = 256;
   panel(ctx, x, y, w, 630);
-  var ix = x + 16, iw = w - 32, cy = y + 22;
-  SB.text(ctx, SB.map().name, ix, cy, 18, '#ffe082'); cy += 24;
-  cy = wrap(ctx, '🎯 ' + SB.map().objective, ix, cy, iw, 13.5, '#e0f2f1', 17);
+  var ix = x + 14, iw = w - 28, cy = y + 24;
+  SB.text(ctx, SB.map().name, ix, cy, 17, '#ffe082'); cy += 26;
   var left = SB.enemies().filter(SB.alive).length;
-  SB.text(ctx, 'Enemies standing: ' + left + '   ·   Turn ' + G.turn, ix, cy, 14, '#b3e5fc');
-  cy += 16;
+  SB.text(ctx, '🎯 ' + left + ' enemies standing · Turn ' + G.turn, ix, cy, 15, '#b3e5fc');
+  cy += 18;
   ctx.strokeStyle = 'rgba(255,205,120,.4)'; ctx.beginPath();
   ctx.moveTo(ix, cy); ctx.lineTo(ix + iw, cy); ctx.stroke(); cy += 20;
   cy = forecastBox(ctx, ix, cy, iw);
   ctx.strokeStyle = 'rgba(255,205,120,.4)'; ctx.beginPath();
   ctx.moveTo(ix, cy + 2); ctx.lineTo(ix + iw, cy + 2); ctx.stroke(); cy += 22;
   /* next enemy phase: the named loser */
-  SB.text(ctx, 'NEXT ENEMY PHASE — intents', ix, cy, 16, '#ff8a80'); cy += 23;
+  SB.text(ctx, 'NEXT PHASE — intents', ix, cy, 17, '#ff8a80'); cy += 26;
   var threat = SB.threatForecast();
   if (threat.loser) {
-    ctx.fillStyle = 'rgba(183,28,28,.9)'; SB.rr(ctx, ix, cy - 13, iw, 30, 7); ctx.fill();
-    SB.text(ctx, '☠ ' + threat.loser.warden.name.toUpperCase() + ' FALLS (−' +
-      threat.loser.total + ' vs ' + threat.loser.warden.hp + ' hp)',
-      ix + iw / 2, cy + 2, 15, '#ffffff', 'center');
-    cy += 26;
+    ctx.fillStyle = 'rgba(183,28,28,.95)'; SB.rr(ctx, ix, cy - 16, iw, 36, 8); ctx.fill();
+    SB.text(ctx, '☠ ' + threat.loser.warden.name.toUpperCase() + ' FALLS −' +
+      threat.loser.total + ' vs ' + threat.loser.warden.hp + ' hp',
+      ix + iw / 2, cy + 2, 15.5, '#ffffff', 'center');
+    cy += 32;
   }
   var rows = Object.keys(threat.per).map(function (k) { return threat.per[k]; })
     .filter(function (r) { return r.total > 0; })
@@ -156,10 +154,9 @@ function rail(ctx) {
   }
   rows.slice(0, 3).forEach(function (r) {
     var lethal = r.total >= r.warden.hp;
-    SB.text(ctx, r.warden.name + ' −' + r.total + ' hp', ix, cy, 15,
+    SB.text(ctx, r.warden.name + ' −' + r.total + ' hp', ix, cy, 16,
       lethal ? '#ff5252' : '#ffccbc');
-    cy += 18;
-    cy = wrap(ctx, '   ' + r.sources.join(' + '), ix, cy, iw, 12.5, '#b0bec5', 15);
+    cy += 21;
   });
   if (G.braced) { SB.text(ctx, '🛡 Odric is braced: intent dmg halved.', ix, cy, 13, '#a5d6a7'); cy += 19; }
   ctx.strokeStyle = 'rgba(255,205,120,.4)'; ctx.beginPath();
@@ -173,48 +170,33 @@ function rail(ctx) {
     SB.text(ctx, 'Move ' + sel.move + ' · Tether ' + SB.tetherRange(sel) +
       (SB.tileAt(sel.x, sel.y) === 'H' ? ' (balcony +1)' : '') + ' · NO SWORD',
       ix, cy, 14, '#b3e5fc'); cy += 20;
-    cy = wrap(ctx, '✦ ' + sel.ability + ': ' + sel.abilityDesc, ix, cy, iw, 13, '#e1bee7', 16);
-    SB.text(ctx, (sel.moved ? '✓ moved' : '○ can move') + '   ' +
-      (sel.abilityUsed ? '✓ ability used' : '○ ability ready'), ix, cy, 13, '#b0bec5');
-    cy += 20;
+    SB.text(ctx, '✦ ' + sel.ability + (sel.abilityUsed ? ' ✓ used' : ' — ready (Q)'),
+      ix, cy, 15, '#e1bee7'); cy += 22;
   }
-  /* log, last lines that fit */
+  /* breadth footer from real data + terrain key, no log wall */
   ctx.strokeStyle = 'rgba(255,205,120,.4)'; ctx.beginPath();
-  ctx.moveTo(ix, cy + 2); ctx.lineTo(ix + iw, cy + 2); ctx.stroke(); cy += 20;
-  var lines = G.log.slice(-4);
-  lines.forEach(function (line) {
-    if (cy > y + 612) return;
-    cy = wrap(ctx, '· ' + line, ix, cy, iw, 12, '#90a4ae', 14);
-  });
+  ctx.moveTo(ix, cy + 2); ctx.lineTo(ix + iw, cy + 2); ctx.stroke(); cy += 24;
+  SB.text(ctx, '6 ACTS · 4 WARDENS · 6 FOES', ix, cy, 15, '#ffe082'); cy += 22;
+  cy = wrap(ctx, '★ spotlight +4 dmg · balcony +1 tether · curtain cuts strings · trapdoor 5/8',
+    ix, cy, iw, 13.5, '#a7e8f5', 18);
+  cy = wrap(ctx, '🎯 ' + SB.map().objective, ix, cy + 6, iw, 14, '#e0f2f1', 19);
+  cy = wrap(ctx, G.log[G.log.length - 1] || '', ix, cy + 4, iw, 13, '#90a4ae', 17);
 }
 
 function legendAndHint(ctx) {
-  var G = SB.G, x = 16, y = 566, w = 932;
-  panel(ctx, x, y, w, 138);
-  var items = [
-    ['#2e5f6b', 'HIGH +1 tether'], ['#8a6a2a', '★ SPOTLIGHT +4'],
-    ['#87263d', 'CURTAIN cuts tether'], ['#101d22', 'TRAPDOOR 5/8'],
-    ['#ffd54f', 'gold ring = puppet'], ['#b71c1c', 'red chip = intent']
-  ];
-  var ix = x + 18;
-  items.forEach(function (it) {
-    ctx.fillStyle = it[0]; SB.rr(ctx, ix, y + 14, 22, 22, 5); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
-    SB.text(ctx, it[1], ix + 27, y + 25, 13.5, '#e0f2f1');
-    ix += 27 + ctx.measureText(it[1]).width + 15;
-  });
+  /* one slim strip: the board owns the frame, text serves it */
+  var G = SB.G, x = 16, y = 650, w = 980;
+  panel(ctx, x, y, w, 54);
   var hint;
-  if (G.phase === 'puppetMove') hint = 'Move the puppet (violet tiles). Spotlight = +4 dmg, trapdoor = he falls for 5. Esc cancels.';
+  if (G.phase === 'puppetMove') hint = 'Move the puppet — spotlight +4 dmg, trapdoor −5. Esc cancels.';
   else if (G.phase === 'puppetTarget') hint = G.puppet && G.puppet.targetId
-    ? 'Forecast is live on the right. PULL THE STRINGS when the trade favours you — check who falls next phase.'
-    : 'Choose the puppet\u2019s victim (red tiles). Mira can Re-string to swap puppets.';
-  else if (G.shoveArmed) hint = 'Bram: click an adjacent enemy to shove him. Trapdoors and walls do the damage.';
+    ? 'PULL THE STRINGS when the trade favours you — check who falls next phase.'
+    : 'Choose the puppet\u2019s victim (red tiles).';
+  else if (G.shoveArmed) hint = 'Bram: click an adjacent enemy to shove him.';
   else if (G.restringArmed) hint = 'Mira: click another enemy in her tether to swap the puppet.';
   else if (G.mapIdx === 0 && G.turn <= 2) hint = SB.map().hints[Math.min(G.turn - 1, 2)];
   else hint = SB.map().hints[0] || 'Move wardens, puppet one enemy, read the intents, end turn.';
-  wrap(ctx, '💡 ' + hint, x + 18, y + 62, w - 36, 16, '#ffe082', 20);
-  SB.text(ctx, 'Mouse or keys: 1–4 / Tab select warden · arrows + Enter tile · Q ability · U undo · E end turn · Esc cancel',
-    x + 18, y + 112, 13.5, '#90a4ae');
+  SB.text(ctx, '💡 ' + hint, x + 18, y + 27, 17, '#ffe082');
 }
 
 function actionBar(ctx) {
